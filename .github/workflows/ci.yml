@@ -27,6 +27,17 @@ jobs:
           arduino-cli core install "${{ matrix.core }}" 2>&1 | tail -3
           arduino-cli lib install ${{ matrix.libraries }}
           for example in examples/*/; do arduino-cli compile --warnings all --fqbn "${{ matrix.fqbn }}" --library . "$example" || exit 1; done
+  platformio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install platformio && pio pkg pack -o library.tar.gz
+      - run: |
+          for example in AskQuestion DailyLine; do
+            pio ci "examples/$example" -l . -O "lib_deps=bblanchon/ArduinoJson@^7.0.0" -b esp32dev -b uno_r4_wifi > log.txt 2>&1 || { grep -n "rror" log.txt | head -20; exit 1; }
+            pio ci "examples/$example" -l . -O "lib_deps=bblanchon/ArduinoJson@^7.0.0, arduino-libraries/WiFiNINA" -b mkrwifi1010 > log.txt 2>&1 || { grep -n "rror" log.txt | head -20; exit 1; }
+          done
+          tail -4 log.txt
   emulator:
     runs-on: ubuntu-latest
     timeout-minutes: 40

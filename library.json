@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/platformio/platformio-core/develop/platformio/assets/schema/library.json",
+  "name": "Automatio",
+  "version": "1.0.0",
+  "description": "Asks a question from a board and gets a short, current answer from the web, as plain text for a display or the serial monitor. For ESP32, UNO R4 WiFi and boards with WiFiNINA. Needs an API key from automatio.ai, free to start.",
+  "keywords": "web search, ai, llm, question, answer, display, communication, http, esp32, api",
+  "repository": { "type": "git", "url": "https://github.com/automatio-co/automatio-arduino.git" },
+  "authors": [{ "name": "Automatio", "email": "support@automatio.ai", "url": "https://automatio.ai", "maintainer": true }],
+  "license": "MIT",
+  "homepage": "https://github.com/automatio-co/automatio-arduino",
+  "frameworks": "arduino",
+  "platforms": ["espressif32", "renesas-ra", "atmelsam"],
+  "headers": "Automatio.h",
+  "dependencies": [{ "owner": "bblanchon", "name": "ArduinoJson", "version": "^7.0.0" }],
+  "examples": [
+    { "name": "AskQuestion", "base": "examples/AskQuestion", "files": ["AskQuestion.ino", "arduino_secrets.h"] },
+    { "name": "DailyLine", "base": "examples/DailyLine", "files": ["DailyLine.ino", "arduino_secrets.h"] }
+  ],
+  "export": { "include": ["src", "examples", "README.md", "LICENSE", "library.json", "library.properties", "keywords.txt"] }
+}

@@ -25,9 +25,9 @@ Letters such as á arrive as UTF-8. Many display fonts only know ASCII; ask for 
 
 ## Set up
 
-1. Install **Automatio** in the Library Manager. It brings ArduinoJson along.
+1. In the Arduino IDE install **Automatio** in the Library Manager. In PlatformIO add `lib_deps = automatio/Automatio@^1.0.0` to `platformio.ini`. Both bring ArduinoJson along.
 2. Make an API key at automatio.ai under **Integrations**, **API keys**, and switch on agent runs for it. It is free to start: 1,000 credits, no card. Paid plans start at $18 a month.
-3. Open **File**, **Examples**, **Automatio**, **AskQuestion** and fill in `arduino_secrets.h`.
+3. Open **File**, **Examples**, **Automatio**, **AskQuestion** and fill in `arduino_secrets.h`. In PlatformIO copy the two files of [the example](https://github.com/automatio-co/automatio-arduino/tree/main/examples/AskQuestion) to `src`.
 
 `net` is the TLS client of your board: `WiFiClientSecure` on an ESP32, `WiFiSSLClient` on an UNO R4 WiFi and on boards with WiFiNINA. The client has to check the certificate. On an ESP32 call `net.useBuiltinCACertBundle()` and never `setInsecure()`, or anybody on the network can read your key.
 
@@ -47,7 +47,7 @@ The question and your key go to automatio.ai, nothing else from the board.
 
 ## Tested
 
-The [CI](.github/workflows/ci.yml) checks the library with Arduino Lint, compiles both examples for ESP32, UNO R4 WiFi and MKR WiFi 1010, and runs the library on an emulated ESP32 with the network stack and TLS of the real one. It has not been tried on a board on a desk yet; a note about yours is welcome in the [issues](https://github.com/automatio-co/automatio-arduino/issues).
+The [CI](.github/workflows/ci.yml) checks the library with Arduino Lint, compiles both examples for ESP32, UNO R4 WiFi and MKR WiFi 1010, in PlatformIO too, and runs the library on an emulated ESP32 with the network stack and TLS of the real one. It has not been tried on a board on a desk yet; a note about yours is welcome in the [issues](https://github.com/automatio-co/automatio-arduino/issues).
 
 ## Licence
 
