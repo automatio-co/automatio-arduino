@@ -208,6 +208,7 @@ Automatio::State Automatio::poll() {
     fail(why(reply.status));
   } else if (reply.state == "completed" && reply.result.length()) {
     _answer = reply.result;
+    _error = "";
     _state = DONE;
   } else if (reply.state != "running") {
     fail(String(F("no answer, the run ended as ")) + reply.state);

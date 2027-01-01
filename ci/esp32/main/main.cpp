@@ -39,14 +39,12 @@ extern "C" void app_main() {
 
   NetworkClient plain;
   String answer;
-  uint32_t before;
   {
     Automatio a(plain, "test-key");
     a.setServer("10.0.2.2", 9000);
     bool good = a.ask("Where can I get \"coffee\" in K\u00f6ln?\n\\ now", answer);
     check("an answer in chunks", good && answer == "Caf\u00e9 \"Zur Br\u00fccke\"\nopens at 9, costs 4 \u20ac.", answer + "|" + a.error());
     check("its cost", a.credits() == 57, String(a.credits()));
-    before = ESP.getFreeHeap();
     check("an answer with a length", a.ask("LENGTH", answer) && answer.startsWith("Caf"), a.error());
     check("a long answer", a.ask("LONG", answer) && answer.length() == 6000, String(answer.length()) + a.error());
     check("a run that fails", !a.ask("ENDS", answer) && a.error() == "no answer, the run ended as failed", a.error());
@@ -56,13 +54,28 @@ extern "C" void app_main() {
     check("a timeout", !a.ask("SLOW", answer, 100) && a.error() == "no answer in time", a.error());
     check("start and poll", a.start("POLL") && a.state() == Automatio::RUNNING && a.poll() == Automatio::RUNNING && !a.start("TWICE"));
     while (a.poll() == Automatio::RUNNING) delay(20);
-    check("poll ends with the answer", a.state() == Automatio::DONE && a.answer().length() == 41, String(a.answer().length()) + a.error());
+    check("poll ends with the answer", a.state() == Automatio::DONE && a.answer().length() == 44 && a.error() == "", String(a.answer().length()) + a.error());
     a.setMaxQuestions(8);
     check("the limit of questions", !a.start("OVER") && a.error().startsWith("no more questions"), a.error());
-    answer = "";
   }
-  long lost = (long)before - (long)ESP.getFreeHeap();
-  check("no memory is lost", lost < 2000, String(lost));
+  // Closed connections stay in the network stack for a while, at most 16 of them, so the count starts after those.
+  long heap[3];
+  for (int round = 0; round < 3; round++) {
+    for (int i = 0; i < 20; i++) {
+      Automatio a(plain, "test-key");
+      a.setServer("10.0.2.2", 9000);
+      a.ask("EMPTY again", answer);
+    }
+    {
+      Automatio a(plain, "test-key");
+      a.setServer("10.0.2.2", 9000);
+      check("a long answer again", a.ask("LONG again", answer) && answer.length() == 6000, a.error());
+    }
+    answer = String();
+    heap[round] = ESP.getFreeHeap();
+  }
+  printf("      free heap after each 21 questions: %ld, %ld, %ld\n", heap[0], heap[1], heap[2]);
+  check("no memory is lost", heap[0] - heap[2] < 1000, String(heap[0] - heap[2]));
   {
     Automatio a(plain, "wrong");
     a.setServer("10.0.2.2", 9000);

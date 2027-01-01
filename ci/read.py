@@ -12,7 +12,7 @@ checks = {
     "the length is asked for": "at most 300 characters" in first["goal"],
     "every question has a number of its own": len({row["idempotencyKey"] for row in rows}) == len(rows) >= 8,
     "a wrong key sends no question": all(row["key"] == "Bearer test-key" for row in rows),
-    "the questions are those asked": [row["goal"].split("\n")[0].split()[0] for row in rows[1:]] == ["LENGTH", "LONG", "ENDS", "EMPTY", "LOST", "SLOW", "POLL"],
+    "the questions are those asked": [row["goal"].split("\n")[0].split()[0] for row in rows[1:8]] == ["LENGTH", "LONG", "ENDS", "EMPTY", "LOST", "SLOW", "POLL"],
 }
 for name, good in checks.items():
     print("ok   " if good else "FAIL ", name)
