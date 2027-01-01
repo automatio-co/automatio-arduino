@@ -1,0 +1,58 @@
+name: CI
+on: { push: { branches: [main], paths-ignore: ["**.md", "docs/**"] }, pull_request: {} }
+permissions: { contents: read }
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/arduino-lint-action@v2
+        with: { library-manager: submit, compliance: strict }
+  compile:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { fqbn: "esp32:esp32:esp32", core: "esp32:esp32", url: "https://espressif.github.io/arduino-esp32/package_esp32_index.json", libraries: "ArduinoJson" }
+          - { fqbn: "arduino:renesas_uno:unor4wifi", core: "arduino:renesas_uno", url: "", libraries: "ArduinoJson" }
+          - { fqbn: "arduino:samd:mkrwifi1010", core: "arduino:samd", url: "", libraries: "ArduinoJson WiFiNINA" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          arduino-cli config init
+          [ -z "${{ matrix.url }}" ] || arduino-cli config add board_manager.additional_urls "${{ matrix.url }}"
+          arduino-cli core update-index
+          arduino-cli core install "${{ matrix.core }}" 2>&1 | tail -3
+          arduino-cli lib install ${{ matrix.libraries }}
+          for example in examples/*/; do arduino-cli compile --warnings all --fqbn "${{ matrix.fqbn }}" --library . "$example" || exit 1; done
+  emulator:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 40
+    container: espressif/idf:v5.5.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: bash
+        run: |
+          . $IDF_PATH/export.sh > /dev/null
+          cd ci/esp32 && idf.py set-target esp32 > set.txt 2>&1 || { tail -40 set.txt; exit 1; }
+          idf.py build > build.txt 2>&1 || { grep -n "error\|Error" build.txt | head -30; tail -30 build.txt; exit 1; }
+          tail -4 build.txt
+      - name: Run
+        shell: bash
+        run: |
+          apt-get update -qq && apt-get install -yqq libsdl2-2.0-0 libslirp0 libpixman-1-0 libglib2.0-0 > /dev/null
+          python3 $IDF_PATH/tools/idf_tools.py install qemu-xtensa | tail -1
+          . $IDF_PATH/export.sh > /dev/null
+          cd ci && (python3 stand_in.py &) && cd esp32/build
+          esptool.py --chip esp32 merge_bin --fill-flash-size 4MB -o flash.bin @flash_args | tail -1
+          cd ../..
+          timeout 600 qemu-system-xtensa -nographic -machine esp32 -m 4M -drive file=esp32/build/flash.bin,if=mtd,format=raw -nic user,model=open_eth -global driver=timer.esp32.timg,property=wdt_disable,value=true > serial.txt 2>&1 &
+          for i in $(seq 290); do sleep 2; grep -q "DONE:\|abort()\|Backtrace" serial.txt && break; done
+          grep -aE "^(ok|FAIL|      |DONE)|abort|Backtrace|rst:|E \(" serial.txt || tail -60 serial.txt
+          python3 read.py

@@ -1,0 +1,6 @@
+ci/sent.jsonl
+ci/serial.txt
+ci/esp32/build/
+ci/esp32/managed_components/
+ci/esp32/sdkconfig
+*.pyc
