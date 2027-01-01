@@ -29,7 +29,6 @@ jobs:
           for example in examples/*/; do arduino-cli compile --warnings all --fqbn "${{ matrix.fqbn }}" --library . "$example" || exit 1; done
   emulator:
     runs-on: ubuntu-latest
-    continue-on-error: true
     timeout-minutes: 40
     container: espressif/idf:v5.5.2
     steps:
