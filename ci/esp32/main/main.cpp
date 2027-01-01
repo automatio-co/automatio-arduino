@@ -4,6 +4,8 @@
 #include <Network.h>
 #include <NetworkClientSecure.h>
 #include <esp_eth.h>
+#include <esp_netif.h>
+#include <esp_event.h>
 #include <esp_netif_sntp.h>
 
 static int failed = 0;

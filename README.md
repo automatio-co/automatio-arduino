@@ -17,7 +17,11 @@ if (automatio.ask("When is the next total solar eclipse visible from Europe, and
 }
 ```
 
-REAL_ANSWER
+The answer to this question on 1 January 2027, after 14 seconds and for 35 credits:
+
+> August 2, 2027: a total solar eclipse crosses southern Spain. Totality reaches Cádiz around 10:45, lasting about 2 min 54 s, and Málaga at 10:48, including Gibraltar, then the path passes over Morocco, Libya and Egypt, where totality lasts up to 6 min 23 s.
+
+Letters such as á arrive as UTF-8. Many display fonts only know ASCII; ask for an answer without accents if yours is one of them.
 
 ## Set up
 
