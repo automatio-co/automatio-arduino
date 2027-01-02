@@ -5,6 +5,8 @@
 
 static const unsigned long READ_TIMEOUT = 20000UL;
 static const unsigned long POLL_EVERY = 8000UL;
+// An agent can begin with a remark about its work. Only what stands below this line is the answer.
+static const char MARKER[] = "=== TEXT ===";
 
 struct Automatio::Reply {
   int status = 0;
@@ -96,7 +98,7 @@ bool Automatio::request(const char *method, const String &path, const String &bo
   if (!_client.connect(_host, _port)) return false;
 
   String head = String(method) + " /api/v1" + path + " HTTP/1.1\r\nHost: " + _host + "\r\nAuthorization: Bearer " + _key
-              + "\r\nUser-Agent: automatio-arduino/1.0.0\r\nAccept: application/json\r\nConnection: close\r\n";
+              + "\r\nUser-Agent: automatio-arduino/1.0.1\r\nAccept: application/json\r\nConnection: close\r\n";
   if (body.length()) head += "Content-Type: application/json\r\nContent-Length: " + String(body.length()) + "\r\n";
   head += "\r\n";
   _client.write((const uint8_t *)head.c_str(), head.length());
@@ -165,7 +167,8 @@ bool Automatio::start(const String &question) {
   if (_length) {
     goal += "\n\nAnswer in the language of the question, in plain text of at most ";
     goal += _length;
-    goal += " characters, for a small display. No Markdown, no list of sources.";
+    goal += " characters, for a small display. No Markdown, no list of sources. "
+            "Write a line that holds only === TEXT === directly before the answer: what stands above it is not shown.";
   }
   doc["goal"] = goal;
   String id = "arduino-";
@@ -208,6 +211,12 @@ Automatio::State Automatio::poll() {
     fail(why(reply.status));
   } else if (reply.state == "completed" && reply.result.length()) {
     _answer = reply.result;
+    int line = _answer.indexOf(MARKER);
+    if (line >= 0) {
+      String text = _answer.substring(line + strlen(MARKER));
+      text.trim();
+      if (text.length()) _answer = text;
+    }
     _error = "";
     _state = DONE;
   } else if (reply.state != "running") {

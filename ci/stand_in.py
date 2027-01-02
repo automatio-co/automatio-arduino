@@ -43,6 +43,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if "ENDS" in goal:
             return self.reply(200, {"jobId": "x", "status": "failed", "creditsSpent": 3})
         text = 'Caf\u00e9 "Zur Br\u00fccke"\nopens at 9, costs 4 \u20ac.' if "LONG" not in goal else "0123456789" * 600
+        if "REMARK" in goal:
+            text = "I have the facts. Here is the answer:\n\n=== TEXT ===\n\nOpen until 9."
         return self.reply(200, {"extra": [1, {"result": "no"}], "status": "completed", "result": text, "creditsSpent": 57}, chunked="LENGTH" not in goal)
 
     def do_POST(self):

@@ -47,6 +47,7 @@ extern "C" void app_main() {
     check("its cost", a.credits() == 57, String(a.credits()));
     check("an answer with a length", a.ask("LENGTH", answer) && answer.startsWith("Caf"), a.error());
     check("a long answer", a.ask("LONG", answer) && answer.length() == 6000, String(answer.length()) + a.error());
+    check("a remark before the answer is left out", a.ask("REMARK", answer) && answer == "Open until 9.", answer + "|" + a.error());
     check("a run that fails", !a.ask("ENDS", answer) && a.error() == "no answer, the run ended as failed", a.error());
     check("no credits", !a.ask("EMPTY", answer) && a.error() == "the Automatio account has no credits left", a.error());
     check("a server that breaks", !a.ask("LOST", answer) && a.error() == "automatio.ai answered with 502", a.error());
@@ -55,7 +56,7 @@ extern "C" void app_main() {
     check("start and poll", a.start("POLL") && a.state() == Automatio::RUNNING && a.poll() == Automatio::RUNNING && !a.start("TWICE"));
     while (a.poll() == Automatio::RUNNING) delay(20);
     check("poll ends with the answer", a.state() == Automatio::DONE && a.answer().length() == 44 && a.error() == "", String(a.answer().length()) + a.error());
-    a.setMaxQuestions(8);
+    a.setMaxQuestions(9);
     check("the limit of questions", !a.start("OVER") && a.error().startsWith("no more questions"), a.error());
   }
   // Closed connections stay in the network stack for a while, at most 16 of them, so the count starts after those.

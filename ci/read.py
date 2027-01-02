@@ -10,9 +10,10 @@ checks = {
     "the emulator passed": "DONE: all passed" in text,
     "the question came whole": first["goal"].startswith('Where can I get "coffee" in K\u00f6ln?\n\\ now\n\nAnswer in the language'),
     "the length is asked for": "at most 300 characters" in first["goal"],
-    "every question has a number of its own": len({row["idempotencyKey"] for row in rows}) == len(rows) >= 8,
+    "a line before the answer is asked for": "=== TEXT ===" in first["goal"],
+    "every question has a number of its own": len({row["idempotencyKey"] for row in rows}) == len(rows) >= 9,
     "a wrong key sends no question": all(row["key"] == "Bearer test-key" for row in rows),
-    "the questions are those asked": [row["goal"].split("\n")[0].split()[0] for row in rows[1:8]] == ["LENGTH", "LONG", "ENDS", "EMPTY", "LOST", "SLOW", "POLL"],
+    "the questions are those asked": [row["goal"].split("\n")[0].split()[0] for row in rows[1:9]] == ["LENGTH", "LONG", "REMARK", "ENDS", "EMPTY", "LOST", "SLOW", "POLL"],
 }
 for name, good in checks.items():
     print("ok   " if good else "FAIL ", name)
